@@ -1,6 +1,3 @@
-# Soundwave
-
-A Spotify-style app with a React frontend, an Express/PostgreSQL API, private user playlists, and an admin-managed shared song catalog.
 
 ## Project structure
 
