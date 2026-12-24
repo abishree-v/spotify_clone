@@ -1,0 +1,24 @@
+
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: development
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env.docker}
+
+      DB_HOST: spotify-postgres
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-spotify_db}
+      DB_USER: ${DB_USER:-spotify}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.docker}
+
+    networks:
+      - spotify-local
+
+networks:
+  spotify-local:
+    external: true
+    name: spotify-local
+
