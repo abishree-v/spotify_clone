@@ -29,10 +29,10 @@ npm run start
 Configure the database and JWT settings in `backend/.env` before starting the API. To use the Docker Compose app service instead, prepare its environment file and run Compose from `backend/`:
 
 install core commands
-
+```sh
 npm install cors
 npm install -D @types/cors
-
+```
 
 ```sh
 cd backend
