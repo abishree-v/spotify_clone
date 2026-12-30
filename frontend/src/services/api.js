@@ -8,13 +8,20 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { token, method = "GET", body, signal } = {}) {
+async function request(
+  path,
+  { token, method = "GET", body, signal, timeoutMs = 10000 } = {},
+) {
   const headers = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const isFormData = body instanceof FormData;
+
+  if (body !== undefined && !isFormData) {
+    headers["Content-Type"] = "application/json";
+  }
   if (token) headers.Authorization = `Bearer ${token}`;
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 10000);
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
   const forwardAbort = () => controller.abort();
   signal?.addEventListener("abort", forwardAbort, { once: true });
 
@@ -24,7 +31,12 @@ async function request(path, { token, method = "GET", body, signal } = {}) {
     response = await fetch(`${apiBaseUrl}/api${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body:
+    body === undefined
+      ? undefined
+      : isFormData
+        ? body
+        : JSON.stringify(body),
       signal: controller.signal,
     });
   } catch (error) {
@@ -104,3 +116,17 @@ export const removeSongFromPlaylist = (playlistId, songId, token) =>
 
 export const addCatalogSong = (song, token) =>
   request("/songs", { token, method: "POST", body: song });
+
+export const uploadSongAudio = (songId, file, token) => {
+  const formData = new FormData();
+  formData.append("audio", file);
+
+  return request(`/songs/${songId}/audio`, {
+    token,
+    method: "POST",
+    body: formData,
+    timeoutMs: 120000,
+  });
+};
+export const getSongAudioUrl = (songId, token) =>
+  request(`/songs/${songId}/audio`, { token });
