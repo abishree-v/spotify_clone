@@ -194,7 +194,6 @@ function AuthScreen({ onAuthenticated, authError }) {
     </main>
   );
 }
-
 function SongRow({
   song,
   onAdd,
@@ -277,6 +276,22 @@ export default function App() {
   const [audioError, setAudioError] = useState("");
   const searchController = useRef(null);
   const audioFileInputRef = useRef(null);
+  const audioRef = useRef(null);
+
+  useEffect(() => {
+    if (!audioUrl || !audioRef.current) return;
+
+    audioRef.current.play().catch((playError) => {
+      if (playError.name === "NotAllowedError") {
+        setAudioError(
+          "Your browser blocked autoplay. Press play in the audio controls.",
+        );
+        return;
+      }
+
+      setAudioError("Unable to play this audio. Please try again.");
+    });
+  }, [audioUrl]);
 
   const user = session.user;
   const displayName = user?.displayName || user?.email || "Listener";
@@ -548,31 +563,32 @@ export default function App() {
       [event.target.name]: event.target.value,
     }));
   }
+
   async function handlePlaySong(song) {
-  setIsLoadingAudio(true);
-  setAudioError("");
-  setAudioUrl("");
-  setCurrentSong(song);
+    setIsLoadingAudio(true);
+    setAudioError("");
+    setAudioUrl("");
+    setCurrentSong(song);
 
-  try {
-    const audioData = await getSongAudioUrl(
-      song.id,
-      session.token,
-    );
+    try {
+      const audioData = await getSongAudioUrl(
+        song.id,
+        session.token,
+      );
 
-    if (!audioData?.audioUrl) {
-      throw new Error("The server did not return an audio URL.");
+      if (!audioData?.audioUrl) {
+        throw new Error("The server did not return an audio URL.");
+      }
+
+      setAudioUrl(audioData.audioUrl);
+    } catch (requestError) {
+      setAudioError(
+        requestError.message || "Unable to load this song.",
+      );
+    } finally {
+      setIsLoadingAudio(false);
     }
-
-    setAudioUrl(audioData.audioUrl);
-  } catch (requestError) {
-    setAudioError(
-      requestError.message || "Unable to load this song.",
-    );
-  } finally {
-    setIsLoadingAudio(false);
   }
-}
   // Create catalog metadata and optionally upload its MP3 to S3.
   async function handleAddCatalogSong(event) {
     event.preventDefault();
@@ -1254,6 +1270,7 @@ export default function App() {
 
           {audioUrl && (
             <audio
+              ref={audioRef}
               controls
               preload="none"
               src={audioUrl}
@@ -1262,6 +1279,7 @@ export default function App() {
                   "Unable to play this audio. Please try again.",
                 )
               }
+              onPlay={() => setAudioError("")}
             >
               Your browser does not support audio playback.
             </audio>
