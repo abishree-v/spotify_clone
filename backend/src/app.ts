@@ -1,3 +1,4 @@
+import cors from "cors";
 import express from "express";
 import type { NextFunction, Request, Response } from "express";
 import songRoutes from "./routes/song.routes";
@@ -5,10 +6,25 @@ import { errorHandler } from "./middleware/error.middleware";
 import authRoutes from "./routes/auth.routes";
 import playlistRoutes from "./routes/playlist.routes";
 import { sendSuccess } from "./utils/response.utils";
-const app = express();
-//object 
-app.use(express.json());
+// const app = express();
+// //object 
+// app.use(express.json());
 // read the incoming json data nad convert it into js object 
+const app = express();
+
+const allowedOrigins = [
+  "https://main.d2t0cs4g1sdp2e.amplifyapp.com",
+];
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+
+app.use(express.json());
 app.use("/api/songs", songRoutes);
 // for db
 

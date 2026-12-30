@@ -79,14 +79,32 @@ export const parseDatabaseSecret = (secretString: string): PoolConfig => {
         throw new Error("The database secret must contain a JSON object");
     }
 
-    const secret = value as Record<string, unknown>;
-    const result = databaseSecretSchema.safeParse({
-        host: getSecretField(secret, "DB_HOST", "host"),
-        port: getSecretField(secret, "DB_PORT", "port"),
-        database: getSecretField(secret, "DB_NAME", "dbname", "database"),
+    // const secret = value as Record<string, unknown>;
+    // const result = databaseSecretSchema.safeParse({
+    //     host: getSecretField(secret, "DB_HOST", "host"),
+    //     port: getSecretField(secret, "DB_PORT", "port"),
+    //     database: getSecretField(secret, "DB_NAME", "dbname", "database"),
+    //     user: getSecretField(secret, "DB_USER", "username", "user"),
+    //     password: getSecretField(secret, "DB_PASSWORD", "password")
+    // });
+
+        const secret = value as Record<string, unknown>;
+
+        const result = databaseSecretSchema.safeParse({
+        host: getSecretField(secret, "DB_HOST", "host")
+        ?? process.env.DB_HOST,
+
+        port: getSecretField(secret, "DB_PORT", "port")
+        ?? process.env.DB_PORT,
+
+        database: getSecretField(secret, "DB_NAME", "dbname", "database")
+        ?? process.env.DB_NAME,
+
         user: getSecretField(secret, "DB_USER", "username", "user"),
+
         password: getSecretField(secret, "DB_PASSWORD", "password")
-    });
+        });
+
 
     if (!result.success) {
         throw new Error(

@@ -3,6 +3,7 @@
 import { Router } from "express";
 import * as songController from "../controllers/song.controller";
 import { validate } from "../middleware/validate.middleware";
+import { uploadSongFile } from "../middleware/upload.middleware";
 import {
     createSongSchema,
     updateSongSchema
@@ -13,6 +14,11 @@ const router = Router();
 router.get("/", songController.searchSong);
 // in app.ts there is app.use("/api/songs", songRoutes); 
 // so express combain this as 
+router.get(
+    "/:id/audio",
+    requireAuth,
+    songController.getSongAudioUrl
+);
 router.post(
     "/",
     requireAuth,
@@ -20,7 +26,13 @@ router.post(
     validate(createSongSchema),
     songController.createSong
 );
-
+router.post(
+    "/:id/audio",
+    requireAuth,
+    requireRole("admin"),
+    uploadSongFile,
+    songController.uploadSongAudioController
+);
 router.put(
     "/:id",
     requireAuth,

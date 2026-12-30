@@ -19,7 +19,7 @@ export const options = {
 
 export default function () {
   const response = http.get(
-    'http://localhost:3000/health'
+    'http://spotify-backend-alb-1535627422.ap-south-1.elb.amazonaws.com'
   );
 
   check(response, {

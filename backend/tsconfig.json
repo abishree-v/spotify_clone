@@ -10,7 +10,8 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "target": "esnext",
-    "types": ["node", "jest"],
+    //"types": ["node", "jest"],
+    "types": ["node", "jest", "multer"],
     // For nodejs:
     // "lib": ["esnext"],
     // "types": ["node"],

@@ -1,18 +1,28 @@
+
 services:
   app:
     image: ${IMAGE_URI:?Set IMAGE_URI in .env.aws}
     network_mode: host
     restart: unless-stopped
+
     environment:
       NODE_ENV: production
       PORT: ${PORT:-3000}
       AWS_REGION: ${AWS_REGION:?Set AWS_REGION in .env.aws}
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:?Set S3_BUCKET_NAME in .env.aws}
       DB_SECRET_ID: ${DB_SECRET_ID:?Set DB_SECRET_ID in .env.aws}
+      DB_HOST: ${DB_HOST:?Set DB_HOST in .env.aws}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:?Set DB_NAME in .env.aws}
+
       JWT_SECRET_ID: ${JWT_SECRET_ID:?Set JWT_SECRET_ID in .env.aws}
+
       DB_SSL: "true"
       DB_SSL_CA_PATH: /etc/ssl/certs/aws-rds-global-bundle.pem
+
     volumes:
       - /etc/ssl/certs/aws-rds-global-bundle.pem:/etc/ssl/certs/aws-rds-global-bundle.pem:ro
+
     healthcheck:
       test:
         - CMD

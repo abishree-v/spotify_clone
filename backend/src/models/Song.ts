@@ -6,4 +6,5 @@ export interface Song {
     album: string | null;
     duration: number | null;
     genre: string | null;
+    s3_key: string | null;
 }

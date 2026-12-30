@@ -13,8 +13,7 @@ export interface SongSearchFilters {
 }
 
 const DEFAULT_PAGE_SIZE = 51;
-const songColumns = "id, title, artist, album, duration, genre";
-
+const songColumns = "id, title, artist, album, duration, genre, s3_key";
 const escapeLikePattern = (value: string) =>
     value.replace(/[\\%_]/g, "\\$&");
 
@@ -154,7 +153,34 @@ export const deleteSongByTitleAndArtist = async (
     return result.rows[0] ?? null;
 };
 
+// UPDATE song audio S3 key
+export const updateSongAudioKey = async (
+    id: number,
+    s3Key: string
+): Promise<Song | null> => {
+    const result = await getPool().query(
+        `UPDATE songs
+         SET s3_key = $1
+         WHERE id = $2
+         RETURNING ${songColumns}`,
+        [s3Key, id]
+    );
 
+    return result.rows[0] ?? null;
+};
+
+export const getSongById = async (
+    id: number
+): Promise<Song | null> => {
+    const result = await getPool().query(
+        `SELECT ${songColumns}
+         FROM songs
+         WHERE id = $1`,
+        [id]
+    );
+
+    return result.rows[0] ?? null;
+};
 // here we have not explicitly release the connection
 // it is handled by the pool itself. The pool will manage the connections and release them back to the pool when they are no longer needed.
 // to do manually we can write it it in try..catch..finally
