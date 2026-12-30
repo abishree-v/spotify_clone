@@ -9,7 +9,8 @@ import {
 import {
     uploadSongAudio,
     deleteSongAudio,
-    generateSongAudioUrl
+    generateSongAudioUrl,
+    AudioNotFoundError
 } from "../services/s3.service";
 // CREATE
 export const createSong = async (
@@ -211,7 +212,7 @@ export const getSongAudioUrl = async (
         }
 
         if (!song.s3_key) {
-            next(new Error("Audio is not available for this song"));
+            next(new AudioNotFoundError());
             return;
         }
 
