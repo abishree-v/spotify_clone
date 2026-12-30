@@ -14,8 +14,8 @@ const app = express();
 
 const allowedOrigins = [
   "https://main.d2t0cs4g1sdp2e.amplifyapp.com",
+  "https://feature-spotify-s3-audio-storage.d2t0cs4g1sdp2e.amplifyapp.com",
 ];
-
 app.use(
   cors({
     origin: allowedOrigins,

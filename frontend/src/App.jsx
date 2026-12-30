@@ -195,8 +195,16 @@ function AuthScreen({ onAuthenticated, authError }) {
   );
 }
 
-function SongRow({ song, onAdd, disabled, busy }) {
-  return (
+function SongRow({
+  song,
+  onAdd,
+  onPlay,
+  disabled,
+  busy,
+  isLoadingAudio,
+  audioBusy,
+}) {
+return (
     <li className="song-row">
       <div className="song-row__icon" aria-hidden="true">♫</div>
 
@@ -225,6 +233,14 @@ function SongRow({ song, onAdd, disabled, busy }) {
       >
         {busy ? "Adding…" : "＋ Add"}
       </button>
+      <button
+        className="button button--small button--outline"
+        disabled={audioBusy}
+        onClick={() => onPlay(song)}
+        type="button"
+      >
+  {isLoadingAudio ? "Loading…" : "▶ Play"}
+</button>
     </li>
   );
 }
@@ -971,11 +987,16 @@ export default function App() {
               ) : catalogSongs.length ? (
                 <ul className="song-list">
                   {catalogSongs.map((song) => (
-                    <SongRow
+                      <SongRow
                       busy={pendingSongId === song.id}
                       disabled={!selectedPlaylist}
+                      isLoadingAudio={
+                        isLoadingAudio && currentSong?.id === song.id
+                      }
                       key={song.id}
                       onAdd={handleAddSong}
+                      onPlay={handlePlaySong}
+                      audioBusy={isLoadingAudio}
                       song={song}
                     />
                   ))}
@@ -1072,14 +1093,14 @@ export default function App() {
                       <span className="song-row__duration">
                         {formatDuration(song.duration)}
                       </span>
-                       <button
+                      <button
                         className="button button--small button--outline"
                         disabled={isLoadingAudio}
                         onClick={() => handlePlaySong(song)}
                         type="button"
                       >
                         {isLoadingAudio && currentSong?.id === song.id
-                          ? "Loading…"
+                          ? "Loading..."
                           : "▶ Play"}
                       </button>
 
